@@ -1,17 +1,13 @@
-
 class Node:
-    def __init__(self, x, y, ID):
+    def __init__(self, x, y, node_id):
         self.x = x
         self.y = y
-        self.p = (x, y)
-        self.ID = ID
-        self.f = 0
-        self.g = 0
-        self.h = 0
+        self.node_id = node_id
         self.neighbors = []
 
-    def to_string(self):
-        return f'{self.ID}, {self.x}, {self.y}: {self.f} {self.g} {self.h}'
+    @property
+    def p(self):
+        return (self.x, self.y)
 
-    def update_p(self):
-        self.p = (self.x, self.y)
+    def __repr__(self):
+        return f"Node({self.node_id}, {self.x:.1f}, {self.y:.1f})"

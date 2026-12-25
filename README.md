@@ -1,7 +1,15 @@
-# NASA Rover Challenge
+# Rover Path Planning
 
-Hackathon project, March 29, 2025.
-Team: Vishnu Jawahar, Luke, Oshin and Samuel.
+> 🏆 **Winner, 2025 Data & AI Hackathon, Colorado State University**
+>
+> Our four-person team solved a challenge from USDA and NASA using machine
+> learning and LiDAR data. USDA's Deputy Chief Data & AI Officer and NASA's
+> Senior Advisor for AI gave the team their "highest recommendation" in a joint
+> letter, citing "exceptional technical prowess and creative problem-solving
+> abilities".
+
+**Team:** Vishnu Pradhaban Jawahar, Oshin Tiwari, Samuel Chamberlain and Luke Burrough.
+Built on March 29, 2025. The code was reorganized and tested after the hackathon.
 
 - **Prompt 1:** find roads in LiDAR hillshade images with a U-Net (`notebooks/`).
 - **Prompt 2:** plan the shortest route along a real road network with bidirectional A* (`src/rover/`).

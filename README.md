@@ -1,74 +1,66 @@
-# LiDAR - Prompt 1 & RoverChallenge _ Prompt 2
+# NASA Rover Challenge
 
+Hackathon project, March 29, 2025.
+Team: Vishnu Jawahar, Luke, Oshin and Samuel.
 
+- **Prompt 1:** find roads in LiDAR hillshade images with a U-Net (`notebooks/`).
+- **Prompt 2:** plan the shortest route along a real road network with bidirectional A* (`src/rover/`).
 
-# 🛣️ Bidirectional A* Pathfinding on Real Road Networks with Intersections & F/G/H Simulation
+## Setup
 
-> 🚀 Hackathon Project - March 29, 2025  
-> ✍️ Author: Vishnu Pradhaban J and Team 
->
-> Team:
-Vishnu Jawahar - vishnu.lvj@gmail.com
-Luke - luke.burrough@colostate.edu
-Oshin - Oshin.Tiwari@colostate.edu
-Samuel - Samuel.Chamberlain@rams.colostate.edu
+Needs Python 3.10 or newer. Run these from the project folder:
 
-This project implements a powerful Bidirectional A* pathfinding algorithm with animated search visualization and support for real-world road network data from shapefiles. The algorithm is enhanced to detect and insert missing intersection nodes in the graph and displays real-time F (total), G (cost), and H (heuristic) values on the screen.
-
-## 🔍 Features
-- Bidirectional A* pathfinding (forward and backward search from start and goal)
-- Fallback-aware search: continues exploring if one direction hits a dead-end
-- Live simulation of the search process using matplotlib
-- G, H, F scores displayed dynamically on-screen
-- Detects and adds intersection nodes where roads cross without a node
-- Supports both fixed and random start-goal pairs
-- Visualizes road network and search steps side by side
-
-## ⏱️ Runtime & Time Complexity
-
-### Time Complexity
-- **Bidirectional A\*** typically reduces the search space compared to standard A*:
-  - Worst-case complexity: **O(b^(d/2))**, where:
-    - `b` = branching factor (average neighbors per node)
-    - `d` = depth (number of steps in the shortest path)
-- The graph construction and intersection insertion takes:
-  - **O(n²)** in the worst case for all edge pair comparisons (`n` = number of edges)
-  - But is acceptable on small road networks like the Clear Creek area
-
-### Runtime Notes
-- Visualization introduces artificial delay using `plt.pause()`, which can be tuned
-- Pathfinding on medium graphs (500–3000 nodes) typically completes in **~1–5 seconds**
-- Real-time plotting of each node during exploration helps with educational demos but can be disabled for benchmarking
-
-## 🧪 How It Works
-- Loads a shapefile using GeoPandas and builds a graph using NetworkX
-- Each LineString segment becomes multiple edges; points become nodes
-- All segment pairs are checked for intersections; if found, new nodes are added and original edges are split
-- Bidirectional A* runs from start and goal; whenever the two frontiers meet, path is reconstructed
-- At each step, explored nodes are plotted and F, G, H values are shown on screen
-- The final shortest path is drawn over the road map
-
-## 🖥️ How to Run
-1. Make sure you have the required libraries:
 ```bash
-pip install geopandas networkx shapely matplotlib
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
+## Run
 
+```bash
+python -m rover.main                  # animated search
+python -m rover.main --no-plot        # print the result only
+python -m rover.main --start 433722 4385888 --goal 437565 4392515
+python -m rover.pygame_sim.main       # watch a robot drive the route
+pytest                                # run the tests
+```
 
+Start and goal snap to the nearest point on a road.
 
+The notebook is separate: it needs PyTorch, rasterio, boto3, scikit-learn and
+tqdm, plus the LiDAR images, which are not in this repo. Replace
+`your-s3-bucket` with your own S3 bucket.
 
-Run the command to run this code:
-python3 hackathonProb.py
+## Layout
 
-hackathonProb.py               # Main project script
-South_Clear_Creek_Roads.shp   # Shapefile data
-README.md                     # This file
+| Path | Contents |
+|---|---|
+| `src/rover/graph.py` | Loads roads, builds the graph, connects crossings |
+| `src/rover/pathfinding.py` | Bidirectional A* |
+| `src/rover/visualize.py` | Matplotlib animation |
+| `src/rover/main.py` | Command line program |
+| `src/rover/config.py` | Default data file, start and goal |
+| `src/rover/pygame_sim/` | Robot simulation |
+| `data/roads/` | South Clear Creek road shapefile |
+| `docs/` | Hackathon brief and slides |
+| `tests/` | Tests |
 
+## How it works
 
+1. Each road point becomes a node and each road segment an edge.
+2. Where two roads cross, both are split at the crossing so a route can turn
+   there. The data doesn't mark bridges, so those are connected too.
+3. A* searches from the start and the goal at the same time. It stops once
+   no shorter route is possible.
 
-	Fixed coordinates using:
+For each explored node, the animation shows G (distance so far), H
+(straight-line distance left) and F (G + H).
 
-fixed_start = (x1, y1)
-fixed_goal = (x2, y2)
-start = get_nearest_node(G, fixed_start)
-goal = get_nearest_node(G, fixed_goal)
+## Branches
+
+- `main`: stable code
+- `development`: finished work is merged and tested here first
+
+Create a branch from `development` for each change, merge it back, then merge
+`development` into `main` when the tests pass.

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rover"
+version = "0.1.0"
+description = "Bidirectional A* route planning on a real road network"
+requires-python = ">=3.10"
+dependencies = ["geopandas>=1.0", "networkx", "shapely>=2.0", "matplotlib"]
+
+[project.optional-dependencies]
+sim = ["pygame"]
+dev = ["pytest", "pygame"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

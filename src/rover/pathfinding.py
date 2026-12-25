@@ -20,12 +20,19 @@ def path_length(path):
 
 
 def bidirectional_a_star(graph, start, goal, on_step=None):
-    """Return a list of nodes from start to goal, or None if there is no path."""
-    fwd_open, bwd_open = [(0, start)], [(0, goal)]
+    """Return the shortest list of nodes from start to goal, or None.
+
+    Edge weights must be at least the straight-line distance between nodes.
+    """
+    fwd_open, bwd_open = [(math.dist(start, goal), start)], [(math.dist(start, goal), goal)]
     fwd_g, bwd_g = {start: 0}, {goal: 0}
     fwd_parent, bwd_parent = {}, {}
+    best_length = 0 if start == goal else math.inf
+    meeting_node = start if start == goal else None
 
-    while fwd_open and bwd_open:
+    # The first meeting is not always the shortest route. Keep going until
+    # one side's lowest F score shows that nothing shorter is left.
+    while fwd_open and bwd_open and max(fwd_open[0][0], bwd_open[0][0]) < best_length:
         _, fwd_node = heapq.heappop(fwd_open)
         _, bwd_node = heapq.heappop(bwd_open)
         if on_step:
@@ -36,10 +43,13 @@ def bidirectional_a_star(graph, start, goal, on_step=None):
 
         meetings = _expand(graph, fwd_node, goal, fwd_open, fwd_g, fwd_parent, bwd_g)
         meetings += _expand(graph, bwd_node, start, bwd_open, bwd_g, bwd_parent, fwd_g)
-        if meetings:
-            _, meeting_node = min(meetings)
-            return _join_paths(meeting_node, fwd_parent, bwd_parent)
-    return None
+        for length, node in meetings:
+            if length < best_length:
+                best_length, meeting_node = length, node
+
+    if meeting_node is None:
+        return None
+    return _join_paths(meeting_node, fwd_parent, bwd_parent)
 
 
 def _expand(graph, node, target, open_heap, g, parent, other_g):

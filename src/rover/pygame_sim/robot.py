@@ -5,10 +5,11 @@ import pygame
 
 
 def reconstruct_path(came_from, current):
-    total_path = [current]
-    for current in came_from.keys():
-        total_path.insert(0, came_from[current])
-    return total_path
+    path = [current]
+    while path[-1] in came_from:
+        path.append(came_from[path[-1]])
+    path.reverse()
+    return path
 
 
 class Robot:
@@ -16,8 +17,9 @@ class Robot:
         self.speed = speed
         self.start = start
         self.end = end
-        self.rect = pygame.Rect(start.x, start.y, 10, 10)
-        self.count = 0
+        # Exact position; a pygame.Rect only stores whole pixels.
+        self.x, self.y = start.p
+        self.next_stop = 0
         self.path = self.a_star(nodes)
 
     def a_star(self, nodes):
@@ -38,20 +40,27 @@ class Robot:
                 if new_g < g_score[neighbor]:
                     came_from[neighbor] = current
                     g_score[neighbor] = new_g
-                    f_score[neighbor] = new_g + math.dist(neighbor, self.end.p)
+                    f_score[neighbor] = new_g + math.dist(neighbor.p, self.end.p)
                     if neighbor not in open_nodes:
                         open_nodes.append(neighbor)
         return None
 
-    def update(self):
-        if self.path:
-            self.move_towards(self.path[self.count])
-            self.count += 1
+    @property
+    def rect(self):
+        rect = pygame.Rect(0, 0, 10, 10)
+        rect.center = (round(self.x), round(self.y))
+        return rect
 
-    def move_towards(self, node):
-        dx = node.x - self.rect.centerx
-        dy = node.y - self.rect.centery
-        distance = math.hypot(dx, dy)
-        if distance < self.speed or node == self.end:
-            return
-        self.rect.move_ip(dx / distance * self.speed, dy / distance * self.speed)
+    def update(self):
+        """Drive one frame along the path."""
+        distance_left = self.speed
+        while self.path and self.next_stop < len(self.path) and distance_left > 0:
+            target = self.path[self.next_stop]
+            distance = math.dist((self.x, self.y), target.p)
+            if distance > distance_left:
+                self.x += (target.x - self.x) / distance * distance_left
+                self.y += (target.y - self.y) / distance * distance_left
+                return
+            self.x, self.y = target.p
+            self.next_stop += 1
+            distance_left -= distance
